@@ -61,7 +61,6 @@ export interface CourseCardProps {
 export interface SectionType {
   key: ActivityType // The type of activity this is
   label: ActivityTypeFull // The type of activity as a human-readable string
-  code: string | null // The code of the selected session
 }
 
 /** A processed meeting time specially formatted for easy display */

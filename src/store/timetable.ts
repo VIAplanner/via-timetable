@@ -285,41 +285,26 @@ export const useTimetableStore = defineStore(
     }
 
     async function setLockedSectionStatus(course: string, activity: string, lock: boolean) {
-      const sessionData = lockedSections.value[selectedSession.value]
-      const lockedActivities = Array.isArray(sessionData[course]) ? sessionData[course] : []
       const activityType = activity.slice(0, 3).toUpperCase()
+      let courseData: VIAplanner.Course | undefined
 
-      if (lock) {
-        const nextLockedActivities = [
-          ...lockedActivities.filter(
-            (lockedActivity) => lockedActivity.slice(0, 3).toUpperCase() !== activityType,
-          ),
-          activity,
-        ]
+      for (const session of VIAplannerConstants.SEMESTER_CODES) {
+        const entry = selectedCourses.value[session][course]
+        courseData ??= entry?.courseData
 
-        if (JSON.stringify(nextLockedActivities) !== JSON.stringify(lockedActivities)) {
-          lockedSections.value[selectedSession.value] = {
-            ...sessionData,
-            [course]: nextLockedActivities,
-          }
-        }
-      } else {
-        const updatedActivities = lockedActivities.filter(
-          (lockedActivity) => lockedActivity !== activity,
+        const lockedActivities = (lockedSections.value[session][course] || []).filter(
+          (lockedActivity) => lockedActivity.slice(0, 3).toUpperCase() !== activityType,
         )
-        const nextLockedSections = { ...sessionData }
+        if (lock && entry) lockedActivities.push(activity)
 
-        if (updatedActivities.length === 0) delete nextLockedSections[course]
-        else nextLockedSections[course] = updatedActivities
-
-        lockedSections.value[selectedSession.value] = { ...nextLockedSections }
+        if (lockedActivities.length) lockedSections.value[session][course] = lockedActivities
+        else delete lockedSections.value[session][course]
       }
 
-      const courseData = selectedCourses.value[selectedSession.value][course]
       if (!courseData) return
       const manager = await getBuilderManager()
       manager.removeCourse(course, activityType)
-      await addCourseToBuilder(courseData.courseData)
+      await addCourseToBuilder(courseData)
     }
 
     async function addCourse(

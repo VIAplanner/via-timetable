@@ -3,11 +3,7 @@
     <div class="flex flex-col gap-3 lg:flex-row lg:justify-between">
       <div class="flex flex-row gap-x-5 items-start">
         <label :for="section.name" class="flex flex-row gap-x-5 items-start cursor-pointer">
-          <RadioButton
-            v-model="sectionTypeRef.code"
-            :input-id="section.name"
-            :value="section.name"
-          />
+          <RadioButton v-model="selected" :input-id="section.name" :value="section.name" />
           <h2 class="text-md font-bold">
             <span v-if="sectionConflicts.length === 0">
               {{ section.name }}
@@ -168,7 +164,7 @@ const props = defineProps<{
   divisionalData: DivisionalData | undefined
 }>()
 
-const sectionTypeRef = ref(props.sectionType)
+const selected = defineModel<string | null>('selected', { required: true })
 
 const notes = computed(() => {
   return props.section.notes.filter((note: Note) => note.content)

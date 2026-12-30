@@ -132,6 +132,7 @@
                 :key="section.name"
               >
                 <CourseDetailsSectionCard
+                  v-model:selected="selections[type.key]"
                   :section-type="type"
                   :section="section"
                   :course-data="courseData"
@@ -147,7 +148,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, onMounted } from 'vue'
+import { ref, reactive, computed, watch, nextTick, onMounted } from 'vue'
 import { useTimetableStore } from '../../store/timetable'
 import DivisionalLegend from './DivisionalLegend.vue'
 import CourseDetailsSectionCard from './CourseDetailsSectionCard.vue'
@@ -222,10 +223,12 @@ watch(selectedPra, (val) => {
 })
 
 const sectionTypes: SectionType[] = [
-  { key: 'LEC', label: 'Lecture', code: selectedLec.value },
-  { key: 'TUT', label: 'Tutorial', code: selectedTut.value },
-  { key: 'PRA', label: 'Practical', code: selectedPra.value },
+  { key: 'LEC', label: 'Lecture' },
+  { key: 'TUT', label: 'Tutorial' },
+  { key: 'PRA', label: 'Practical' },
 ]
+
+const selections = reactive({ LEC: selectedLec, TUT: selectedTut, PRA: selectedPra })
 
 const divisionalLegend = computed(() => {
   return props?.divisionalData?.divisionalLegends?.find(
